@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AMBIENT — six windows that breathe</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,500&display=swap">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root { --ink:#f2f2f0; --mut:#8d8d93; --line:#232328; --bg:#101013; --live:#d4663a; }
+  body { background:var(--bg); color:var(--ink); font-family:"Helvetica Neue",Arial,sans-serif; }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 48px; }
+  .mono { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.06em; }
+
+  nav { display:flex; justify-content:space-between; align-items:center; padding:26px 0; }
+  .logo { font-family:'Clash Display',sans-serif; font-weight:600; font-size:16px; letter-spacing:.1em; }
+  nav ul { display:flex; gap:28px; list-style:none; }
+  nav a { color:var(--mut); text-decoration:none; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+
+  /* ---- hero: full-bleed live canvas, headline composed onto it ---- */
+  .hero { position:relative; margin:0 0 14px; border-bottom:1px solid var(--line); }
+  .hero canvas { width:100%; aspect-ratio:2/1; max-height:740px; object-fit:cover; display:block; }
+  .hero .overlay { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:118px;
+                   background:linear-gradient(180deg, rgba(16,16,19,0) 38%, rgba(16,16,19,.62) 62%, rgba(16,16,19,.78) 100%); }
+  .hero .livetag { display:inline-flex; align-items:center; gap:8px; color:#d6d6da; margin-bottom:26px;
+                   font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:12px; letter-spacing:.08em;
+                   background:rgba(16,16,19,.78); padding:7px 12px; align-self:flex-start; }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--live); display:inline-block; }
+  h1 { font-family:'Clash Display','Helvetica Neue',sans-serif; font-size:108px; line-height:.98; letter-spacing:-.015em; word-spacing:.08em; font-weight:600; }
+  h1 .dim { color:#b9b9c1; }
+  .hdot { display:inline-block; width:.14em; height:.14em; border-radius:50%; background:var(--live);
+          margin-left:.07em; vertical-align:.02em; }   /* the headline's full stop is the live dot */
+  .hero-foot { display:flex; justify-content:space-between; align-items:flex-end; margin-top:48px; }
+  .hero-foot .left { display:flex; flex-direction:column; align-items:flex-start; gap:16px; }
+  .board { text-align:right; color:#b4b4bc; font-family:"SF Mono",ui-monospace,Menlo,monospace;
+           font-size:12px; letter-spacing:.06em; line-height:2;
+           border-top:1px solid rgba(255,255,255,.18); padding-top:12px; }
+  .board b { color:#ecdcd2; font-weight:400; }
+  .cta { display:inline-flex; align-items:center; gap:12px; padding:22px 46px; font-size:14px; font-weight:700;
+         letter-spacing:.14em; text-transform:uppercase; text-decoration:none; background:var(--ink); color:#101013;
+         font-family:"SF Mono",ui-monospace,Menlo,monospace; }
+  .cta::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--live); }
+  .cta:after { content:"→"; }
+  .trust { color:#e2e2e6; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:14px; letter-spacing:.06em; }
+  .trust a { color:var(--ink); text-decoration:none; }
+
+  .lede { padding:96px 0 124px; }
+  .lede p { font-size:18px; line-height:1.7; color:var(--mut); max-width:44em; }
+  .marginal { text-align:right; color:var(--mut); font-family:"SF Mono",ui-monospace,Menlo,monospace;
+              font-size:11px; letter-spacing:.06em; line-height:2.1; white-space:nowrap;
+              border-top:1px solid var(--line); padding-top:14px; margin-top:.5em; }
+  .lede p b { color:var(--ink); font-weight:400; }
+
+  /* ---- the six windows ---- */
+  .beat { font-family:'Clash Display',sans-serif; font-size:34px; font-weight:600; letter-spacing:0; word-spacing:.1em;
+          margin-bottom:34px; }
+  .beat .dim2 { color:var(--mut); }
+  .sect-head { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:18px; }
+  .sect-head h2 { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--mut); font-weight:400;
+                  font-family:"SF Mono",ui-monospace,Menlo,monospace; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .piece canvas { width:100%; aspect-ratio:16/10; display:block; }
+  .piece .crop { aspect-ratio:16/10; overflow:hidden; }
+  .piece .crop img { width:100%; height:100%; object-fit:cover; display:block; }
+  .piece figcaption { display:flex; justify-content:space-between; align-items:center; padding:13px 2px 19px;
+                      border-bottom:1px solid var(--line); }
+  .piece b { font-family:'Clash Display',sans-serif; font-size:14px; font-weight:500; letter-spacing:.03em; }
+  .src { display:flex; align-items:center; gap:7px; color:#b8b8c0;
+         font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:12px; letter-spacing:.05em; }
+  .src .dot { width:5px; height:5px; }
+
+  /* ---- proof of life: same window, three hours ---- */
+  .strip { padding:128px 0 0; }
+  .tmarks { position:relative; height:30px; padding-top:12px; color:#b8b8c0;
+            font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:12px; letter-spacing:.05em;
+            border-top:1px solid var(--line); }
+  .tmarks span { position:absolute; top:12px; transform:translateX(-50%); white-space:nowrap; }
+  .tmarks span:nth-child(1){ left:25.8%; } .tmarks span:nth-child(2){ left:60.4%; }
+  .tmarks span:nth-child(3){ left:99.2%; transform:translateX(-100%); }
+
+  /* ---- on the desk: macOS context ---- */
+  .desk { padding:112px 0 0; }
+  .screen { position:relative; margin-top:18px; border-radius:14px; overflow:hidden; border:1px solid var(--line); isolation:isolate; }
+  .screen canvas { width:100%; aspect-ratio:16/9; display:block; }
+  .menubar { position:absolute; top:0; left:0; right:0; height:30px; background:rgba(16,16,19,.55);
+             backdrop-filter:blur(6px); display:flex; justify-content:space-between; align-items:center;
+             padding:0 16px; color:rgba(242,242,240,.85); font-size:12px; }
+  .menubar .l { display:flex; gap:18px; } .menubar .l b { font-weight:700; }
+  .dockbar { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); display:flex; gap:10px;
+             background:rgba(28,28,33,.6); backdrop-filter:blur(6px); padding:9px 12px; border-radius:16px; }
+  .dockbar img { width:34px; height:34px; border-radius:9px; object-fit:cover; display:block;
+                 border:1px solid rgba(255,255,255,.1); }
+  .dockbar i.ai { position:relative; width:34px; height:34px; border-radius:9px; display:block;
+                  background:#101013; border:1px solid #2c2c33; }
+  .dockbar i.ai::after { content:""; position:absolute; left:50%; top:50%; width:10px; height:10px;
+               transform:translate(-50%,-50%); border-radius:50%; background:var(--live); }
+  .win { position:absolute; top:12%; left:7%; width:30%; border-radius:10px; overflow:hidden;
+         background:#1d1d22; border:1px solid rgba(255,255,255,.08); box-shadow:0 22px 60px rgba(0,0,0,.5); }
+  .win .bar { display:flex; align-items:center; gap:6px; height:30px; background:#27272d; padding:0 11px; }
+  .win .bar i { width:10px; height:10px; border-radius:50%; display:block; }
+  .win .bar i:nth-child(1){ background:#f25f57; } .win .bar i:nth-child(2){ background:#f0b32c; }
+  .win .bar i:nth-child(3){ background:#37c248; }
+  .win .bar span { margin-left:8px; color:rgba(242,242,240,.55); font-size:11px; }
+  .win .row { height:26px; border-top:1px solid rgba(255,255,255,.05); display:flex; align-items:center; padding:0 12px; gap:8px; }
+  .win .row em { width:12px; height:12px; border-radius:3px; background:#3a6fd0; display:block; }
+  .win .row s { text-decoration:none; color:rgba(242,242,240,.4); font-size:11px; }
+
+  /* ---- manifesto: serif speaks exactly once ---- */
+  .manifesto { padding:104px 0 128px; display:flex; justify-content:space-between; align-items:flex-start; gap:48px; }
+  .manifesto .marginal { border-top:1px solid var(--line); padding-top:14px; margin-top:.4em; }
+  .manifesto p { font-family:'Clash Display','Helvetica Neue',sans-serif; font-weight:500;
+                 font-size:46px; line-height:1.38; letter-spacing:-.005em; word-spacing:.08em; color:#e9e9e7; }
+  .manifesto p em { font-style:normal; color:var(--mut); }
+  .manifesto cite { display:block; margin-top:22px; font-style:normal; color:var(--mut);
+                    font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.06em; }
+
+  .spec { padding:0 0 72px; }
+  .spec li { list-style:none; display:flex; justify-content:space-between; padding:16px 0;
+             border-top:1px solid var(--line); font-size:15px; }
+  .spec li span:last-child { color:#b8b8c0; font-family:"SF Mono",ui-monospace,Menlo,monospace;
+                             font-size:12px; letter-spacing:.05em; }
+
+  footer { border-top:1px solid var(--line); }
+  .foot-meta { display:flex; justify-content:space-between; padding:26px 0 44px; color:var(--mut);
+               font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.06em; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <span class="logo">AMBIENT</span>
+    <ul><li><a href="#">Pieces</a></li><li><a href="#">Notes</a></li><li><a href="#">GitHub</a></li></ul>
+  </nav>
+</div>
+
+<section class="hero">
+  <canvas id="hero" width="2200" height="1100"></canvas>
+  <div class="overlay"><div class="wrap" style="width:100%">
+    <div class="livetag"><span class="dot"></span>live now — sky traffic · 33 aircraft over tokyo · 21:50</div>
+    <h1>Six windows<br>that breathe<span class="hdot"></span></h1>
+    <div class="hero-foot">
+      <div class="left">
+        <a class="cta" href="#">Download for macOS</a>
+        <span class="trust">free · open source (mit) · <a href="#">github ↗</a></span>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<div class="wrap">
+  <section class="lede">
+    <p><b>Living wallpapers for quiet desks.</b> Each one is a small window onto something real and far away — tides, flights, harbours, trains, earthquakes, the moon — redrawn on your desktop, slowly, all day long. Nothing loops. Everything is happening now.</p>
+  </section>
+
+  <section>
+    <p class="beat">Real places, <span class="dim2">painted slowly.</span></p>
+    <div class="sect-head"><h2>The six windows</h2><h2>● = drawing from live data</h2></div>
+    <div class="grid">
+      <figure class="piece"><canvas id="c0" width="640" height="400"></canvas><figcaption><b>Tide Pixels</b><span class="src"><span class="dot"></span>sea level · six cities</span></figcaption></figure>
+      <figure class="piece"><canvas id="c1" width="640" height="400"></canvas><figcaption><b>Sky Traffic</b><span class="src"><span class="dot"></span>live flights · adsb</span></figcaption></figure>
+      <figure class="piece"><canvas id="c4" width="640" height="400"></canvas><figcaption><b>Quake Globe</b><span class="src"><span class="dot"></span>seismicity · usgs + jma</span></figcaption></figure>
+      <figure class="piece"><canvas id="c3" width="640" height="400"></canvas><figcaption><b>Subway Pulse</b><span class="src"><span class="dot"></span>tokyo metro · odpt</span></figcaption></figure>
+      <figure class="piece"><div class="crop" style="border:1px solid #2e2e35;"><img src="assets/moon-phase.png" alt="moon phase" style="transform:scale(1.5); transform-origin:50% 68%; filter:brightness(1.4) contrast(1.04);"></div><figcaption><b>Moon Phase</b><span class="src"><span class="dot"></span>lunation · tonight’s still</span></figcaption></figure>
+      <figure class="piece"><canvas id="c2" width="640" height="400"></canvas><figcaption><b>Bay Ships</b><span class="src"><span class="dot"></span>harbour traffic · four ports</span></figcaption></figure>
+    </section>
+
+  <section class="strip">
+    <div class="sect-head"><h2>One window, one day — 24 hours in a single frame</h2><h2>tide pixels · tokyo bay</h2></div>
+    <canvas id="timeline" width="2200" height="420" style="width:100%; aspect-ratio:16/3.2; display:block;"></canvas>
+    <div class="tmarks"><span>06:12 — low tide, first light</span><span>14:30 — flood tide, full sun</span><span>23:48 — high water, city asleep</span></div>
+  </section>
+
+  <section class="desk">
+    <p class="beat">It runs where you work.</p>
+    <div class="sect-head"><h2>On the desk</h2><h2>subway pulse · as wallpaper</h2></div>
+    <div class="screen">
+      <canvas id="desk" width="1920" height="1080"></canvas>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>Projects</span></div>
+        <div class="row"><em></em><s>ambient-notes.md</s></div>
+        <div class="row"><em style="background:#b04a9c"></em><s>tide-pixels.fig</s></div>
+        <div class="row"><em style="background:#2f9c43"></em><s>field-recordings</s></div>
+        <div class="row"><em style="background:#e88a2e"></em><s>screenshots</s></div>
+      </div>
+      <div class="menubar"><div class="l"><b></b><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div><span>&#8984;&nbsp;&nbsp;100%&nbsp;&nbsp;Thu 12 Jun 21:50</span></div>
+      <div class="dockbar"><img src="assets/tide-pixels.png" alt=""><img src="assets/sky-traffic.png" alt=""><img src="assets/bay-ships.png" alt=""><img src="assets/subway-pulse.png" alt=""><img src="assets/quake-globe.png" alt=""><img src="assets/moon-phase.png" alt=""><i class="ai"></i></div>
+    </div>
+  </section>
+
+  <section class="manifesto">
+    <div>
+      <p>A wallpaper should not ask for attention.<br>It should be there the way weather is there,<br>noticed only when you need a window.</p>
+    </div>
+  </section>
+
+  <section class="spec">
+    <div class="sect-head"><h2>How it lives</h2></div>
+    <ul>
+      <li><span>Runs as your desktop wallpaper</span><span>plash · zero setup</span></li>
+      <li><span>Real data, gently refreshed</span><span>usgs · ads-b · odpt · suncalc</span></li>
+      <li><span>No accounts, no tracking</span><span>open source · mit</span></li>
+      <li><span>Six pieces, one download</span><span>plash bundled inside · macos 14+</span></li>
+      <li><span>Battery friendly by design</span><span>cpu &asymp; 0% · pauses when hidden</span></li>
+    </ul>
+  </section>
+
+  <canvas id="coda" width="2200" height="18" style="width:100%; height:9px; display:block; margin-bottom:-1px;"></canvas>
+  <footer>
+    <div class="foot-meta"><span>© 2026 — made in tokyo</span><span>tide · sky · bay · rail · earth · moon</span></div>
+    <canvas id="wordmark" width="2480" height="500" style="width:100%; display:block;"></canvas>
+  </footer>
+</div>
+
+<script>
+/* deterministic PRNG (stable first frame for screenshots), rAF makes every canvas breathe */
+function prng(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
+const ctx = id => { const c = document.getElementById(id); return [c.getContext('2d'), c.width, c.height]; };
+
+/* ---------- tide painter (shared by tile + strip + variants) ---------- */
+const TIDE_PALETTES = {
+  dawn:  ['#1a1430','#2a1f42','#473057','#7a4a63','#b06a62','#d99a6c','#e8c08a','#f0dcae'],
+  day:   ['#0b1d33','#0e2a45','#123a58','#1b4f6b','#2a6a7c','#3f8a8c','#63a99a','#8fc4a8'],
+  night: ['#070713','#0b0e22','#101732','#16223f','#1e3050','#2a4360','#3a5a72','#52748a'],
+};
+function drawTide(x, W, H, pal, t, seed){
+  const bands = TIDE_PALETTES[pal], ph = H/bands.length, r = prng(seed);
+  bands.forEach((col,bi)=>{ x.fillStyle = col; x.fillRect(0, bi*ph, W, ph+1);
+    for(let px=0; px<W; px+=10){
+      const flick = Math.sin(t*.0006 + px*.05 + bi*2) > .55;
+      if(r()<.25 || flick && r()<.5){ x.fillStyle = bands[Math.min(bi+1,bands.length-1)];
+        x.fillRect(px, bi*ph, 10, ph*.4); x.fillStyle = col; }
+      } });
+}
+
+/* ---------- piece painters, each takes time t ---------- */
+function drawSky(x,W,H,t,seed){
+  const r = prng(seed), k = W/640;          /* resolution scale so dots survive big canvases */
+  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0d1322'); g.addColorStop(1,'#1a2438');
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  for(let i=0;i<70*k;i++){ x.fillStyle = `rgba(150,170,210,${.2+r()*.4})`; x.fillRect(r()*W, r()*H, 1.8*k, 1.8*k); }
+  for(let a=0;a<11;a++){ const y0 = H*(.12+r()*.68), amp = H*(.1+r()*.22), hue = a%2 ? '#f0a83e' : '#8fd8ee';
+    /* full route, faint — the flight plan */
+    x.globalAlpha = .32; x.fillStyle = hue;
+    for(let tt=0;tt<1;tt+=.01){ x.fillRect(tt*W, y0 - Math.sin(tt*Math.PI)*amp, 2*k, 2*k); }
+    /* bright moving segment — the plane */
+    const head = ((t*.00004*(1+a*.13)) + a*.09 + .04) % 1.15;
+    for(let q=0;q<.22;q+=.006){ const tt = head-q; if(tt<0||tt>1) continue;
+      x.globalAlpha = (1-q/.22)*.95; x.fillRect(tt*W, y0 - Math.sin(tt*Math.PI)*amp, 3*k, 3*k); }
+    x.globalAlpha = 1;
+    if(head<=1){ x.fillStyle='#fff'; x.fillRect(head*W, y0-Math.sin(head*Math.PI)*amp, 4*k, 4*k); } }
+}
+function drawShips(x,W,H,t,seed){
+  const r = prng(seed);
+  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0a2026'); g.addColorStop(1,'#103a3d');
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  x.strokeStyle = 'rgba(150,200,200,.14)';
+  for(let i=0;i<9;i++){ x.beginPath(); const y=30+i*(H/10), w = Math.sin(t*.0004+i)*6;
+    x.moveTo(0,y); x.bezierCurveTo(W*.3,y+8+w,W*.7,y-8-w,W,y); x.stroke(); }
+  for(let s=0;s<20;s++){ const sy=40+r()*(H-80), spd=(.5+r())*.008, sx=((r()*W)+t*spd)%(W+40)-20;
+    x.fillStyle = s%3? '#f0e2a8' : '#f08a5e'; x.fillRect(sx,sy,6,3.5);
+    x.fillStyle = 'rgba(225,245,240,.4)'; x.fillRect(sx-24,sy+1,22,1); }
+}
+function drawSubway(x,W,H,t,seed){
+  const r = prng(seed);
+  x.fillStyle = '#161b21'; x.fillRect(0,0,W,H);
+  const lines = ['#d96a52','#5da06e','#d99a55','#6b93cc','#b478a8'];
+  const paths = [];
+  lines.forEach((col,li)=>{ x.strokeStyle = col; x.lineWidth = 5; x.beginPath();
+    let px = 0, py = H*.15 + li*(H*.16), pts=[[px,py]]; x.moveTo(px,py);
+    while(px < W){ const seg = 60+r()*110; px += seg;
+      if(r()<.5){ const dy = (r()<.5?-1:1)*32; x.lineTo(px,py); pts.push([px,py]); py += dy; x.lineTo(px+24,py); px+=24; pts.push([px,py]); }
+      else { x.lineTo(px,py); pts.push([px,py]); } }
+    x.stroke(); paths.push(pts);
+  });
+  x.fillStyle = '#f2f2f0';
+  for(let i=0;i<22;i++){ x.beginPath(); x.arc(30+r()*(W-60), H*.12+r()*(H*.76), 3, 0, 7); x.fill(); }
+  /* pulses traveling each line */
+  const kk = Math.max(1, W/640);
+  paths.forEach((pts,li)=>{ const prog = ((t*.00012)+(li*.2)) % 1;
+    const total = pts.length-1, fi = prog*total|0, ft = prog*total-fi;
+    const a = pts[Math.min(fi,total)], b = pts[Math.min(fi+1,total)];
+    const qx = a[0]+(b[0]-a[0])*ft, qy = a[1]+(b[1]-a[1])*ft;
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(qx,qy,5*kk,0,7); x.fill();
+    x.fillStyle = lines[li]; x.beginPath(); x.arc(qx,qy,2.5*kk,0,7); x.fill(); });
+}
+function drawQuake(x,W,H,t,seed){
+  const r = prng(seed);
+  x.fillStyle = '#0c0d14'; x.fillRect(0,0,W,H);
+  const cx=W/2, cy=H/2+6, R=Math.min(W,H)*.46;
+  x.strokeStyle = 'rgba(160,180,225,.6)'; x.lineWidth=1.3;
+  x.beginPath(); x.arc(cx,cy,R,0,7); x.stroke();
+  for(let m=-2;m<=2;m++){ x.beginPath(); x.ellipse(cx,cy,Math.abs(R*Math.cos(m*.5)),R,0,0,7); x.stroke(); }
+  for(let p=-2;p<=2;p++){ x.beginPath(); x.ellipse(cx,cy,R,R*Math.abs(Math.sin(p*.45))||R*.18,0,0,7); x.stroke(); }
+  for(let i2=0;i2<46;i2++){ const la=r()*6.28, lr=Math.sqrt(r())*R*.92;   /* faint land speckle */
+    x.fillStyle='rgba(150,170,215,.22)'; x.fillRect(cx+Math.cos(la)*lr, cy+Math.sin(la)*lr*.92, 2.2, 2.2); }
+  for(let q=0;q<11;q++){ const qa=r()*6.28, qr=r()*R*.85, qx=cx+Math.cos(qa)*qr, qy=cy+Math.sin(qa)*qr*.92;
+    const phase = ((t*.0003)+(q*.4)) % 1.6, mag = phase*(8+r()*14);
+    x.strokeStyle = `rgba(232,140,70,${Math.max(0,.85-phase*.55)})`;
+    x.beginPath(); x.arc(qx,qy,mag,0,7); x.stroke();
+    x.fillStyle = '#e8956a'; x.beginPath(); x.arc(qx,qy,1.8,0,7); x.fill(); }
+}
+function drawMoon(x,W,H,t,seed,scale=1){
+  const r = prng(seed);
+  x.fillStyle = '#0a0a14'; x.fillRect(0,0,W,H);
+  for(let i=0;i<260;i++){ const tw = .5+.5*Math.sin(t*.001 + i*1.7);
+    x.fillStyle = `rgba(220,225,240,${(.1+r()*.5)*tw})`; x.fillRect(r()*W, r()*H, 1.6, 1.6); }
+  const mx=W*.62, my=H*.46, MR=Math.min(W,H)*.3*scale;
+  x.fillStyle = '#e9e6d8'; x.beginPath(); x.arc(mx,my,MR,0,7); x.fill();
+  x.fillStyle = '#0a0a14'; x.beginPath(); x.ellipse(mx-MR*.62,my,MR*.62,MR,0,Math.PI/2,Math.PI*1.5); x.fill();
+  x.fillStyle = 'rgba(160,158,140,.5)';
+  [[.32,-.22,.15],[.1,.38,.1],[-.06,.08,.065],[.45,.2,.075]].forEach(([dx,dy,cr])=>{
+    x.beginPath(); x.arc(mx+dx*MR,my+dy*MR,cr*MR,0,7); x.fill(); });
+}
+
+/* ---------- hero: a composition of the windows — one night sky ---------- */
+function drawHero(x,W,H,t){
+  const r = prng(41), k = W/640;
+  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#08080f'); g.addColorStop(.75,'#0e1019'); g.addColorStop(1,'#101322');
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  /* stars, twinkling */
+  for(let i=0;i<160*k;i++){ const tw = .5+.5*Math.sin(t*.001 + i*1.7);
+    x.fillStyle = `rgba(220,225,240,${(.08+r()*.4)*tw})`; x.fillRect(r()*W, r()*H*.5, 1.5*k, 1.5*k); }
+  /* flight routes filling the night — the hero IS sky traffic */
+  for(let a=0;a<10;a++){ const y0 = H*(.12+r()*.42), amp = H*(.06+r()*.1), hue = a%2 ? '#f0a83e' : '#8fd8ee';
+    x.globalAlpha = .05+r()*.07; x.fillStyle = hue;
+    for(let tt=0;tt<1;tt+=.007){ x.fillRect(tt*W, y0 - Math.sin(tt*Math.PI)*amp, 1.8*k, 1.8*k); }
+    const head = ((t*.00003*(1+a*.17)) + a*.13) % 1.1;
+    if(head<=1){ for(let q=0;q<.12;q+=.006){ const tt=head-q; if(tt<0) continue;
+      x.globalAlpha = (1-q/.12)*.85; x.fillRect(tt*W, y0 - Math.sin(tt*Math.PI)*amp, 2.6*k, 2.6*k); }
+      x.globalAlpha = 1; x.fillStyle = '#fff'; x.fillRect(head*W, y0-Math.sin(head*Math.PI)*amp, 3.5*k, 3.5*k); } }
+  x.globalAlpha = 1;
+  /* horizon: the tide, asleep — pixel bands along the bottom */
+  const bands = TIDE_PALETTES.night.slice(2), bh = H*.1/bands.length, y0 = H*.9;
+  bands.forEach((col,bi)=>{ x.fillStyle = col; x.fillRect(0, y0+bi*bh, W, bh+1);
+    for(let px=0; px<W; px+=10*k){
+      const flick = Math.sin(t*.0006 + px*.04 + bi*2) > .6;
+      if(r()<.22 || flick && r()<.4){ x.fillStyle = bands[Math.min(bi+1,bands.length-1)];
+        x.fillRect(px, y0+bi*bh, 10*k, bh*.4); x.fillStyle = col; } } });
+}
+
+/* ---------- wire everything ---------- */
+const [hx,hW,hH] = ctx('hero');
+const tiles = [
+  ['c0', (x,W,H,t)=>drawTide(x,W,H,'day',t,7)],
+  ['c1', (x,W,H,t)=>drawSky(x,W,H,t,21)],
+  ['c2', (x,W,H,t)=>drawShips(x,W,H,t,33)],
+  ['c3', (x,W,H,t)=>drawSubway(x,W,H,t,5)],
+  ['c4', (x,W,H,t)=>drawQuake(x,W,H,t,11)],
+].map(([id,fn])=>[...ctx(id),fn]);
+function lerpHex(a,b,f){ const pa=parseInt(a.slice(1),16), pb=parseInt(b.slice(1),16);
+  const r=((pa>>16)+(((pb>>16)-(pa>>16))*f))|0, g2=(((pa>>8)&255)+((((pb>>8)&255)-((pa>>8)&255))*f))|0,
+        bl=((pa&255)+(((pb&255)-(pa&255))*f))|0;
+  return `rgb(${r},${g2},${bl})`; }
+function drawTimeline(x,W,H,t){
+  /* honest axis: x = 00:00 .. 24:00; palette anchored at real hours (dawn 06:12, full sun 14:30) */
+  const anchors = [[0,'night'],[.258,'dawn'],[.604,'day'],[1,'night']].map(([f,p])=>[f,TIDE_PALETTES[p]]);
+  const r = prng(53), n = TIDE_PALETTES.day.length, ph = H/n, cw = 10;
+  for(let px=0; px<W; px+=cw){
+    const f = px/W;
+    let si = 0; while(si < anchors.length-2 && f > anchors[si+1][0]) si++;
+    const [f0,p0] = anchors[si], [f1,p1] = anchors[si+1], ff = (f-f0)/(f1-f0);
+    for(let bi=0; bi<n; bi++){
+      x.fillStyle = lerpHex(p0[bi], p1[bi], ff); x.fillRect(px, bi*ph, cw, ph+1);
+      const flick = Math.sin(t*.0006 + px*.05 + bi*2) > .6;
+      if(r()<.2 || flick && r()<.4){ x.fillStyle = lerpHex(p0[Math.min(bi+1,n-1)], p1[Math.min(bi+1,n-1)], ff);
+        x.fillRect(px, bi*ph, cw, ph*.4); } } }
+  /* tick marks at the annotated hours */
+  x.fillStyle = 'rgba(242,242,240,.85)';
+  [.258,.604,.992].forEach(f=>{ x.fillRect(f*W-1, H-14, 2, 14); });
+}
+const [tlx,tlW,tlH] = ctx('timeline');
+const [dx2,dW2,dH2] = ctx('desk');
+const [cdx,cdW,cdH] = ctx('coda');
+/* wordmark as live dot-matrix: type rendered offscreen once, sampled into breathing dots */
+const [wmx,wmW,wmH] = ctx('wordmark');
+const wmOff = document.createElement('canvas'); wmOff.width = wmW; wmOff.height = wmH;
+const wo = wmOff.getContext('2d');
+let wmMask = null;
+function buildWordmarkMask(){
+  wo.clearRect(0,0,wmW,wmH);
+  wo.fillStyle = '#fff';
+  wo.font = "600 360px 'Clash Display','Helvetica Neue',sans-serif";
+  wo.textBaseline = 'top'; wo.textAlign = 'left';
+  wo.fillText('AMBIENT', -8, 60);
+  wmMask = wo.getImageData(0,0,wmW,wmH).data;
+}
+document.fonts ? document.fonts.ready.then(buildWordmarkMask) : buildWordmarkMask();
+buildWordmarkMask();
+function drawWordmark(x,W,H,t){
+  if(!wmMask) return;
+  x.clearRect(0,0,W,H);
+  const step = 14, r = prng(61);
+  for(let py=0; py<H; py+=step){
+    for(let px=0; px<W; px+=step){
+      const idx = ((py*W)+px)*4;
+      if(wmMask[idx+3] > 128){
+        const tw = .55 + .45*Math.sin(t*.0007 + px*.013 + py*.017);
+        const base = .16 + r()*.1;
+        x.fillStyle = `rgba(180,180,195,${base*tw})`;
+        x.fillRect(px, py, step*.62, step*.62);
+      } else { r(); }
+    }
+  }
+}
+function drawCoda(x,W,H,t){
+  const anchors = [[0,'night'],[.258,'dawn'],[.604,'day'],[1,'night']].map(([f,p])=>[f,TIDE_PALETTES[p]]);
+  for(let px=0; px<W; px+=8){
+    const f = ((px/W) + t*.00001) % 1;
+    let si = 0; while(si < anchors.length-2 && f > anchors[si+1][0]) si++;
+    const [f0,p0] = anchors[si], [f1,p1] = anchors[si+1], ff = (f-f0)/(f1-f0);
+    x.fillStyle = lerpHex(p0[5], p1[5], ff); x.fillRect(px, 0, 8, H);
+  }
+}
+function frame(t){
+  drawHero(hx,hW,hH,t);
+  tiles.forEach(([x,W,H,fn])=>fn(x,W,H,t));
+  drawTimeline(tlx,tlW,tlH,t);
+  drawSubway(dx2,dW2,dH2,t,5);
+  drawCoda(cdx,cdW,cdH,t);
+  drawWordmark(wmx,wmW,wmH,t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
